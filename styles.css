@@ -1,0 +1,8 @@
+:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:920px;margin:2rem auto;padding:0 1rem;line-height:1.5}
+.card{border:1px solid #8884;border-radius:12px;padding:1rem 1.25rem;margin:1rem 0}
+label{display:inline-block;margin:.3rem .8rem .3rem 0}input{padding:.35rem;border-radius:6px;border:1px solid #8888}
+button{padding:.5rem 1rem;border-radius:8px;border:0;background:#2563eb;color:#fff;cursor:pointer;margin:.3rem .2rem}
+button#deny{background:#b91c1c}.hint{opacity:.75;font-size:.9em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.verdict{border:1px solid #8884;border-radius:10px;padding:.8rem}.score{font-size:2rem;font-weight:700}
+.TRUSTED{color:#16a34a}.CAUTION{color:#d97706}.DO{color:#dc2626}pre{white-space:pre-wrap;word-break:break-word}
+li{margin:.25rem 0}.fail{color:#dc2626}.pass{color:#16a34a}</style>

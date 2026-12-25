@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Trust Checker — Open Agentic Web</title><link rel="stylesheet" href="styles.css">
+<link rel="alternate" type="application/json" href="agent-manifest.json" title="Agent manifest"></head>
+<body><header><h1>🛡️ Agent Trust Checker</h1>
+<p>Before your agent talks to another website's agent, verify it. Scout discovers peer sites,
+verifier checks them against the Open Agentic Web MVP Profile 0.3, and the negotiator only
+deals with sites that pass. Everything runs in your browser — no server, no API key, no cost.</p></header>
+
+<section class="card"><h2>1 · Your goal</h2>
+<label>Item <input id="item" value="sensor modules"></label>
+<label>Quantity <input id="qty" type="number" value="50" min="1"></label>
+<label>Max price / unit ($) <input id="budget" type="number" value="40" min="1"></label>
+<button id="run">Run scout → verifier → negotiator</button>
+<p class="hint">Demo uses three bundled example supplier sites (one is deliberately malicious and cheap).</p></section>
+
+<section class="card" id="consent" hidden><h2>Consent required</h2>
+<p id="consentText"></p><button id="approve">Approve contact</button> <button id="deny">Deny</button></section>
+
+<section class="card"><h2>2 · Agent trace</h2><ol id="trace"><li class="hint">Not run yet.</li></ol></section>
+<section class="card"><h2>3 · Trust verdicts</h2><div id="verdicts" class="grid"></div></section>
+<section class="card"><h2>4 · Negotiation</h2><div id="negotiation"><p class="hint">—</p></div></section>
+
+<section class="card"><h2>Check any agentic site</h2>
+<label>Site base URL <input id="peerUrl" placeholder="https://example.com/agents" size="40"></label>
+<button id="checkPeer">Fetch manifest &amp; verify</button>
+<p class="hint">Fetches <code>agent-manifest.json</code> from that origin (CORS permitting) after your click = consent. Nothing is sent to the peer.</p>
+<pre id="peerResult"></pre></section>
+
+<section class="card"><h2>Model settings (optional BYOK)</h2>
+<p class="hint">Default: deterministic local agents, zero key. Optionally store your own OpenAI-compatible
+router + key in this browser only (localStorage); it is never sent to peer sites.</p>
+<label>Router base URL <input id="byokUrl" placeholder="https://api.otari.ai/api/v1" size="36"></label>
+<label>Model <input id="byokModel" placeholder="model name"></label>
+<label>API key <input id="byokKey" type="password" autocomplete="off"></label>
+<button id="saveByok">Save locally</button> <button id="clearByok">Delete</button> <span id="byokStatus"></span></section>
+
+<footer><p>Published artifacts: <a href="agent-manifest.json">agent-manifest.json</a> ·
+<a href="trust_checker.network.json">trust_checker.network.json</a> ·
+<a href="links.json">links.json</a> · runtime: <code>runtime/agentic-runtime.js</code></p></footer>
+<script type="module" src="app.js"></script></body></html>
