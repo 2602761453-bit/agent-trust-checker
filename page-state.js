@@ -67,12 +67,33 @@ export class App {
       };
     },
 
-    /** Read: fetch and verify any agentic site's manifest + network chain. */
-    async checkSite({ baseUrl } = {}) {
+    /**
+     * Read: fetch and verify any agentic site's manifest + network chain.
+     * Contacting another origin needs the visitor's agreement first (§3.2):
+     * when askConsent is given, it is awaited with the site's origin before
+     * any fetch, and a refusal contacts nothing. The page's own Check button
+     * passes no askConsent, because typing the URL and pressing Check is the
+     * visitor's own instruction. Invalid and plain-http URLs are refused
+     * before asking, since they are never contacted either way.
+     */
+    async checkSite({ baseUrl } = {}, askConsent = null) {
       if (!baseUrl || typeof baseUrl !== "string") {
         return { ok: false, reason: "Give the site's base URL, for example https://example.com/agents." };
       }
-      const result = await checkSite(baseUrl.trim());
+      const trimmed = baseUrl.trim();
+      let base;
+      try { base = new URL(trimmed); } catch { return { ok: false, reason: `"${trimmed}" is not a valid URL.` }; }
+      if (base.protocol !== "https:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(base.hostname)) {
+        return { ok: false, reason: "Only https sites are checked (plain http is itself a failing verdict).", grade: "DO NOT CONNECT" };
+      }
+      const ownOrigin = globalThis.location?.origin;
+      if (askConsent && base.origin !== ownOrigin) {
+        const agreed = await askConsent(base.origin);
+        if (!agreed) {
+          return { ok: false, reason: `The visitor declined contact with ${base.origin}, so nothing was fetched. Do not retry unless they ask again.` };
+        }
+      }
+      const result = await checkSite(trimmed);
       return result.ok ? result : { ok: false, reason: result.reason, grade: result.grade ?? null };
     },
 

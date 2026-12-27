@@ -45,7 +45,7 @@ class SiteActions {
   static checkSiteAction() {
     return {
       name: "check_site",
-      description: "Fetch an agentic website's agent-manifest.json and its network file, then verify the whole chain: HTTPS, front agent reachable, unknown or duplicate agents, effect tiers, peer policy, private-context default, router control, CORS, and prompt-injection patterns. Returns evidence rows, a 0-100 score and a grade. Only call it with a URL the visitor gave. Changes nothing on this page.",
+      description: "Fetch an agentic website's agent-manifest.json and its network file, then verify the whole chain: HTTPS, front agent reachable, unknown or duplicate agents, effect tiers, peer policy, private-context default, router control, CORS, and prompt-injection patterns. Returns evidence rows, a 0-100 score and a grade. Only call it with a URL the visitor gave. The visitor is asked before the site is contacted, and a refusal fetches nothing. Changes nothing on this page.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -55,8 +55,52 @@ class SiteActions {
         required: ["baseUrl"],
         additionalProperties: false,
       },
-      execute: (args) => App.page.checkSite(args),
+      execute: (args) => App.page.checkSite(args, SiteActions.askContactConsent),
     };
+  }
+
+  /**
+   * Ask the visitor before contacting another site to check it (§3.2).
+   * Only the top-level page can ask: in the action bridge (a partner site
+   * calling this action) there is no visitor to ask, so contact is refused
+   * rather than made silently.
+   *
+   * :param origin: The origin that would be contacted.
+   * :return: True when the visitor agrees.
+   */
+  static askContactConsent(origin) {
+    if (typeof document === "undefined" || typeof window === "undefined" || window.top !== window) {
+      return Promise.resolve(false);
+    }
+    return new Promise((resolve) => {
+      const dialog = document.createElement("dialog");
+      dialog.className = "assistant-review";
+      dialog.setAttribute("aria-labelledby", "contact-consent-title");
+      const heading = document.createElement("h2");
+      heading.id = "contact-consent-title";
+      heading.textContent = `Contact ${new URL(origin).host} to check it?`;
+      // Start on the heading, which Enter cannot activate, so a stray Enter agrees to nothing.
+      heading.tabIndex = -1;
+      heading.autofocus = true;
+      const sentence = document.createElement("p");
+      sentence.textContent = "Checking reads only that site's public agent-manifest.json and network file. "
+        + "Nothing about you is sent, and your API key is never shared with it.";
+      const allowButton = document.createElement("button");
+      allowButton.textContent = "Allow checking this site";
+      allowButton.addEventListener("click", () => dialog.close("allow"));
+      const declineButton = document.createElement("button");
+      declineButton.className = "assistant-decline";
+      declineButton.textContent = "Don't contact it";
+      declineButton.addEventListener("click", () => dialog.close("decline"));
+      // Escape also closes the dialog, without "allow".
+      dialog.addEventListener("close", () => {
+        dialog.remove();
+        resolve(dialog.returnValue === "allow");
+      });
+      dialog.append(heading, sentence, allowButton, declineButton);
+      document.body.append(dialog);
+      dialog.showModal();
+    });
   }
 
   static compareSuppliersAction() {

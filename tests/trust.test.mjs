@@ -125,3 +125,21 @@ test("check_site fetches only public files and never sends a key", async () => {
   assert.equal(http.ok, false);
   assert.equal(http.grade, "DO NOT CONNECT");
 });
+
+test("check_site asks before contacting another site; refusal fetches nothing", async () => {
+  const asked = [];
+  const declined = await App.page.checkSite(
+    { baseUrl: "https://peer.example/agents" },
+    async (origin) => { asked.push(origin); return false; });
+  assert.deepEqual(asked, ["https://peer.example"]);
+  assert.equal(declined.ok, false);
+  assert.match(declined.reason, /declined contact/);
+  // Invalid and plain-http URLs are refused before asking: never contacted.
+  let asks = 0;
+  const countingAsk = async () => { asks++; return true; };
+  assert.equal((await App.page.checkSite({ baseUrl: "not a url" }, countingAsk)).ok, false);
+  const http = await App.page.checkSite({ baseUrl: "http://peer.example/" }, countingAsk);
+  assert.equal(http.ok, false);
+  assert.equal(http.grade, "DO NOT CONNECT");
+  assert.equal(asks, 0);
+});
